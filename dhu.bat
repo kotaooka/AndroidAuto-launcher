@@ -4,7 +4,7 @@ setlocal
 
 rem ===== Android Auto DHU をワンクリックで起動 =====
 rem 前提：スマホを USB で接続し、Android Auto の「ヘッドユニット サーバーを起動」を実行済み
-rem 端末が複数つながっている場合は USB 接続の実機を自動で選ぶ。
+rem 端末が複数つながっている場合は一覧から選ぶ（Enter で USB 接続の実機）。
 rem 対象を固定したいときは、事前に set ANDROID_SERIAL=<シリアル> を実行しておく。
 
 set "SDK=%LOCALAPPDATA%\Android\Sdk"
@@ -28,16 +28,11 @@ rem ===== 接続先の端末を決める =====
 set "SERIAL=%ANDROID_SERIAL%"
 if defined SERIAL goto :check_device
 
-rem 1 回目：USB 接続の実機だけを候補にする（Wi-Fi 接続の IP:ポート とエミュレータは除外）
+rem adb devices のうち状態が device の端末をすべて候補にする
 set "COUNT=0"
+set "DEFAULT="
 for /f "skip=1 tokens=1,2" %%a in ('""%ADB%" devices"') do (
-    if "%%b"=="device" call :add_usb "%%a"
-)
-rem USB 実機が無ければ 2 回目：状態が device の端末をすべて候補にする
-if %COUNT%==0 (
-    for /f "skip=1 tokens=1,2" %%a in ('""%ADB%" devices"') do (
-        if "%%b"=="device" call :add_any "%%a"
-    )
+    if "%%b"=="device" call :add_device "%%a"
 )
 
 if %COUNT%==0 goto :no_device
@@ -46,11 +41,17 @@ if %COUNT%==1 (
     goto :check_device
 )
 
-rem 候補が複数ある場合は番号で選ばせる
+rem 候補が複数ある場合は一覧から番号で選ばせる（USB 実機があれば Enter でそれを選ぶ）
 echo 接続先の端末を選んでください。
-for /l %%i in (1,1,%COUNT%) do call echo   %%i: %%DEV%%i%%
+for /l %%i in (1,1,%COUNT%) do call echo   %%i: %%DEV%%i%%  [%%KIND%%i%%]
 set "CHOICE="
+if defined DEFAULT goto :ask_default
 set /p "CHOICE=番号: "
+goto :resolve_choice
+:ask_default
+set "CHOICE=%DEFAULT%"
+set /p "CHOICE=番号 [Enter で %DEFAULT%]: "
+:resolve_choice
 if not defined CHOICE goto :bad_choice
 call set "SERIAL=%%DEV%CHOICE%%%"
 if not defined SERIAL goto :bad_choice
@@ -78,13 +79,18 @@ endlocal
 exit /b 0
 
 rem ===== サブルーチン =====
-:add_usb
-rem シリアルに「:」を含む（Wi-Fi 接続）か emulator- で始まるものは除外
-echo %~1| findstr /r /c:":" /c:"^emulator-" > nul
-if %errorlevel%==0 exit /b 0
-:add_any
+:add_device
+rem 候補に追加し、接続の種類を判定する（IP:ポート とワイヤレスデバッグの mDNS 名は Wi-Fi、emulator- はエミュレータ、それ以外は USB）
 set /a COUNT+=1
 set "DEV%COUNT%=%~1"
+set "KIND=USB"
+echo %~1| findstr /b /c:"emulator-" > nul
+if %errorlevel%==0 set "KIND=エミュレータ"
+echo %~1| findstr /c:":" /c:"._adb-tls-" > nul
+if %errorlevel%==0 set "KIND=Wi-Fi"
+set "KIND%COUNT%=%KIND%"
+rem 最初に見つかった USB 実機を既定値にする
+if "%KIND%"=="USB" if not defined DEFAULT set "DEFAULT=%COUNT%"
 exit /b 0
 
 rem ===== エラー終了 =====
