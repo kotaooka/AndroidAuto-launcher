@@ -39,6 +39,27 @@ Android Auto の **Desktop Head Unit（DHU）** を Windows でワンクリッ�
 
 ## 処理の流れ
 
+```mermaid
+flowchart TD
+    A["dhu.bat を実行"] --> B["adb を探す<br>PATH → SDK 内 platform-tools"]
+    B --> C{"desktop-head-unit.exe<br>がある？"}
+    C -- ない --> E1["エラー表示して終了"]
+    C -- ある --> D{"ANDROID_SERIAL<br>が設定済み？"}
+    D -- はい --> G["接続先に決定"]
+    D -- いいえ --> F{"状態が device の<br>端末は何台？"}
+    F -- 0 台 --> E2["adb devices の結果を<br>表示して終了"]
+    F -- 1 台 --> G
+    F -- 2 台以上 --> S["一覧から番号で選ぶ<br>（Enter で USB 実機）"]
+    S -- 正しい番号 --> G
+    S -- 誤った番号 --> E1
+    G --> H{"adb get-state<br>で接続を確認"}
+    H -- 失敗 --> E2
+    H -- 成功 --> I["adb forward<br>tcp:5277 tcp:5277"]
+    I -- 失敗 --> E1
+    I -- 成功 --> J["DHU を起動"]
+    J -- 異常終了 --> E3["終了コードを表示して一時停止"]
+```
+
 | 手順 | 内容 | 失敗時 |
 |---|---|---|
 | 1 | `adb` を探す（PATH 優先、無ければ SDK 内 `platform-tools\adb.exe`） | — |
