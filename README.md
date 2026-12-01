@@ -60,9 +60,9 @@ Android Auto の **Desktop Head Unit（DHU）** を Windows でワンクリッ�
 
 ```
 接続先の端末を選んでください。
-  1: QV7708RZMZ  [USB]
-  2: 100.113.73.74:5555  [Wi-Fi]
-  3: 100.64.1.26:5555  [Wi-Fi]
+  1: ABC123XYZ0  [USB]
+  2: 192.168.0.10:5555  [Wi-Fi]
+  3: 192.168.0.11:5555  [Wi-Fi]
   4: emulator-5554  [エミュレータ]
 番号 [Enter で 1]:
 ```
@@ -70,7 +70,7 @@ Android Auto の **Desktop Head Unit（DHU）** を Windows でワンクリッ�
 接続先を固定したい場合は、先にシリアルを指定してから実行します。
 
 ```powershell
-$env:ANDROID_SERIAL = "QV7708RZMZ"
+$env:ANDROID_SERIAL = "ABC123XYZ0"
 .\dhu.bat
 ```
 
