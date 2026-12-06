@@ -1,7 +1,23 @@
-# AndroidAuto-launcher
+<div align="center">
 
-Android Auto の **Desktop Head Unit（DHU）** を Windows でワンクリック起動するバッチファイルです。
-`adb forward` と DHU 本体の起動を `dhu.bat` 1 本にまとめています。
+<h1>AndroidAuto-launcher</h1>
+
+<p><b>Android Auto の Desktop Head Unit（DHU） を Windows でワンクリック起動するバッチファイルです。</b><br>
+<code>adb forward</code> と DHU 本体の起動を <code>dhu.bat</code> 1 本にまとめています。</p>
+
+<p>
+<a href="#事前準備初回のみ"><b>事前準備</b></a> ·
+<a href="#使い方"><b>使い方</b></a> ·
+<a href="#トラブルシューティング"><b>トラブルシューティング</b></a>
+</p>
+
+<p>
+<img src="https://img.shields.io/badge/Windows-.bat-3DDC84?style=flat" alt="Windows .bat">
+<img src="https://img.shields.io/badge/Android%20Auto-DHU-3DDC84?style=flat" alt="Android Auto DHU">
+<a href="LICENSE"><img src="https://img.shields.io/github/license/kotaooka/AndroidAuto-launcher?style=flat&color=3DDC84" alt="License"></a>
+</p>
+
+</div>
 
 ## 動作環境
 
